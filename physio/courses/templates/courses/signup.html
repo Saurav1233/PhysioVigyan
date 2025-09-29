@@ -1,0 +1,370 @@
+{% extends "courses/base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Sign Up | Join Our Learning Platform{% endblock %}
+
+{% block content %}
+<div class="signup-container">
+    <div class="signup-card">
+        <div class="signup-header">
+            <h1 class="fade-in">Create Account</h1>
+            <p class="slide-in">Join our learning community today!</p>
+        </div>
+        
+        <!-- Updated form action to use URL template tag -->
+        <form method="POST" action="{% url 'signup' %}" class="signup-form fade-in-up">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <div class="input-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username|addclass:"input-field" }}
+                </div>
+                {% if form.username.errors %}
+                <div class="error-message">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <div class="input-group">
+                    <label for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email|addclass:"input-field" }}
+                </div>
+                {% if form.email.errors %}
+                <div class="error-message">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <div class="input-group">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1|addclass:"input-field" }}
+                    <div class="password-strength"></div>
+                </div>
+                {% if form.password1.errors %}
+                <div class="error-message">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <div class="input-group">
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {{ form.password2|addclass:"input-field" }}
+                </div>
+                {% if form.password2.errors %}
+                <div class="error-message">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="signup-button">
+                <span>Sign Up</span>
+                <div class="button-loader"></div>
+            </button>
+        </form>
+
+        <div class="signup-footer slide-in">
+            <!-- Updated login link to use URL template tag -->
+            <p>Already have an account? <a href="{% url 'login' %}" class="login-link">Log In</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #4a90e2;
+    --secondary-color: #2c3e50;
+    --success-color: #2ecc71;
+    --error-color: #e74c3c;
+    --background-color: #f5f6fa;
+    --card-background: #ffffff;
+    --text-color: #2c3e50;
+    --border-color: #dcdde1;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+.signup-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    background: var(--background-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.signup-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card-background);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 30px var(--shadow-color);
+    transform: translateY(20px);
+    animation: cardFloat 0.8s forwards ease-out;
+}
+
+.signup-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.signup-header h1 {
+    color: var(--secondary-color);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.signup-header p {
+    color: #666;
+    font-size: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-group {
+    position: relative;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.input-field {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.input-field:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+    outline: none;
+}
+
+.error-message {
+    color: var(--error-color);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.signup-button {
+    width: 100%;
+    padding: 1rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.signup-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3);
+}
+
+.signup-button:active {
+    transform: translateY(0);
+}
+
+.signup-footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: #666;
+}
+
+.login-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.login-link:hover {
+    color: #2980b9;
+}
+
+/* Animations */
+@keyframes cardFloat {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    opacity: 0;
+    animation: fadeIn 0.8s forwards ease-out;
+}
+
+@keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.8s forwards ease-out;
+    animation-delay: 0.3s;
+}
+
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-in {
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideIn 0.8s forwards ease-out;
+    animation-delay: 0.5s;
+}
+
+@keyframes slideIn {
+    0% {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Password Strength Indicator */
+.password-strength {
+    height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+/* Loading Animation */
+.button-loader {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ffffff;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .signup-container {
+        padding: 1rem;
+    }
+    
+    .signup-card {
+        padding: 1.5rem;
+    }
+    
+    .signup-header h1 {
+        font-size: 1.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .signup-card {
+        padding: 1.25rem;
+    }
+    
+    .signup-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .input-field {
+        padding: 0.7rem 0.9rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password strength indicator
+    const passwordInput = document.querySelector('input[type="password"]');
+    const strengthIndicator = document.querySelector('.password-strength');
+    
+    if (passwordInput && strengthIndicator) {
+        passwordInput.addEventListener('input', function(e) {
+            const password = e.target.value;
+            let strength = 0;
+            
+            if (password.length > 8) strength += 25;
+            if (password.match(/[a-z]/)) strength += 25;
+            if (password.match(/[A-Z]/)) strength += 25;
+            if (password.match(/[0-9]/)) strength += 25;
+            
+            strengthIndicator.style.width = strength + '%';
+            
+            if (strength < 50) {
+                strengthIndicator.style.background = '#e74c3c';
+            } else if (strength < 75) {
+                strengthIndicator.style.background = '#f1c40f';
+            } else {
+                strengthIndicator.style.background = '#2ecc71';
+            }
+        });
+    }
+
+    // Form submission animation
+    const form = document.querySelector('.signup-form');
+    const button = document.querySelector('.signup-button');
+    const loader = document.querySelector('.button-loader');
+    const buttonText = button.querySelector('span');
+
+    if (form) {
+        form.addEventListener('submit', function() {
+            button.disabled = true;
+            buttonText.style.opacity = '0';
+            loader.style.display = 'block';
+            
+            // Reset button after 2 seconds if form submission fails
+            setTimeout(() => {
+                if (button.disabled) {
+                    button.disabled = false;
+                    buttonText.style.opacity = '1';
+                    loader.style.display = 'none';
+                }
+            }, 2000);
+        });
+    }
+});
+</script>
+{% endblock %}

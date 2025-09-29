@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}PhysioVigyan{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "physio-primary": "#2563eb",
+                        "physio-secondary": "#1e40af",
+                        "physio-accent": "#3b82f6",
+                        "physio-light": "#eff6ff",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "ui-sans-serif", "system-ui"],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-down': 'slideDown 0.3s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Custom Styles */
+        .nav-link {
+            @apply relative text-gray-700 hover:text-physio-primary transition-colors duration-300;
+        }
+
+        .nav-link::after {
+            @apply content-[''] absolute left-0 bottom-0 w-0 h-0.5 bg-physio-primary transition-all duration-300;
+        }
+
+        .nav-link:hover::after {
+            @apply w-full;
+        }
+
+        .mobile-menu-item {
+            @apply block w-full px-4 py-3 text-gray-700 hover:bg-physio-light hover:text-physio-primary transition-colors duration-300;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            @apply bg-gray-100;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            @apply bg-physio-primary/50 rounded-full hover:bg-physio-primary/70;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Mobile Navigation Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black bg-opacity-50 z-[60] hidden">
+        <div class="fixed inset-y-0 right-0 w-64 bg-white shadow-xl transform transition-transform duration-300 translate-x-full" id="mobileMenuContent">
+            <div class="p-4 flex justify-between items-center border-b">
+                <span class="font-bold text-xl text-physio-primary">Menu</span>
+                <button onclick="toggleMobileMenu()" class="p-2 rounded-lg hover:bg-gray-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <nav class="py-4">
+                <a href="/" class="mobile-menu-item">Home</a>
+                <a href="/course_page" class="mobile-menu-item">Courses</a>
+                <a href="#" class="mobile-menu-item">Sessions</a>
+                {% if user.is_authenticated %}
+                <a href="#" class="mobile-menu-item">Profile</a>
+                <a href="#" class="mobile-menu-item text-red-600">Logout</a>
+                {% else %}
+                <a href="/login" class="mobile-menu-item font-semibold text-physio-primary">Login</a>
+                
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+<nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-sm">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex items-center justify-between">
+            <!-- Logo and Brand -->
+            <div class="flex items-center space-x-3">
+                <img src="{% static 'images/logo.png' %}" alt="PhysioVigyan Logo" class="h-10 w-10 rounded-lg" />
+                <a href="{% url 'home' %}" class="text-2xl font-bold text-physio-primary hover:text-physio-secondary transition-colors">
+                    PhysioVigyan
+                </a>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/course_page" class="nav-link">Courses</a>
+                <a href="#" class="nav-link">Sessions</a>
+            </div>
+
+            <!-- Right Section -->
+            <div class="flex items-center space-x-4">
+                <!-- Search Button -->
+                <button onclick="toggleSearch()" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </button>
+
+                <!-- User Menu -->
+                {% if request.user.is_authenticated %}
+                <div class="relative hidden md:block">
+                    <button type="button" 
+                            onclick="toggleUserMenu()"
+                            class="flex items-center space-x-2 bg-physio-primary text-white px-4 py-2 rounded-full hover:bg-physio-secondary transition-colors">
+                        <span>{{ request.user.first_name|default:request.user.username }}</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <!-- Dropdown -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border animate-fade-in">
+                        <ul class="py-1">
+                            <li>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-physio-light hover:text-physio-primary transition-colors">
+                                    Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/logout" class="block px-4 py-2 text-red-600 hover:bg-red-50 transition-colors">
+                                    Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                {% else %}
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="/login" class="bg-physio-primary text-white px-6 py-2 rounded-full hover:bg-physio-secondary transition-colors">
+                        Login
+                    </a>
+                    <a href="{% url 'signup' %}" class="bg-white text-physio-primary border border-physio-primary px-6 py-2 rounded-full hover:bg-physio-light transition-colors">
+                        Signup
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-center justify-center animate-fade-in">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4 animate-slide-down">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-900">Search Courses</h2>
+                <button onclick="toggleSearch()" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form class="flex flex-col space-y-4">
+                <div class="relative">
+                    <input type="search" 
+                           placeholder="Search courses..." 
+                           class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-physio-primary focus:border-physio-primary outline-none transition-all" />
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <button type="submit" class="w-full bg-physio-primary text-white py-2 rounded-lg hover:bg-physio-secondary transition-colors">
+                    Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto">
+        <div class="container mx-auto px-4 py-6">
+            <div class="text-center text-gray-600">
+                © {% now "Y" %} PhysioVigyan. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        function toggleUserMenu() {
+            const dropdown = document.getElementById("userDropdown");
+            dropdown.classList.toggle("hidden");
+        }
+
+        function toggleSearch() {
+            const searchModal = document.getElementById("searchModal");
+            searchModal.classList.toggle("hidden");
+            searchModal.classList.toggle("flex");
+
+            if (!searchModal.classList.contains("hidden")) {
+                searchModal.querySelector("input").focus();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById("mobileMenu");
+            const menuContent = document.getElementById("mobileMenuContent");
+            
+            mobileMenu.classList.toggle("hidden");
+            
+            // Animate menu content
+            if (mobileMenu.classList.contains("hidden")) {
+                menuContent.classList.add("translate-x-full");
+            } else {
+                // Small delay to ensure transition is visible
+                setTimeout(() => {
+                    menuContent.classList.remove("translate-x-full");
+                }, 10);
+            }
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener("click", (event) => {
+            const dropdown = document.getElementById("userDropdown");
+            const searchModal = document.getElementById("searchModal");
+            const mobileMenu = document.getElementById("mobileMenu");
+
+            // User dropdown
+            if (!event.target.closest("button")) {
+                dropdown?.classList.add("hidden");
+            }
+
+            // Search modal
+            if (event.target === searchModal) {
+                toggleSearch();
+            }
+
+            // Mobile menu
+            if (event.target === mobileMenu) {
+                toggleMobileMenu();
+            }
+        });
+
+        // Handle escape key
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                const searchModal = document.getElementById("searchModal");
+                const mobileMenu = document.getElementById("mobileMenu");
+                
+                if (!searchModal.classList.contains("hidden")) {
+                    toggleSearch();
+                }
+                
+                if (!mobileMenu.classList.contains("hidden")) {
+                    toggleMobileMenu();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

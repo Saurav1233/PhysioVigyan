@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-2xl mx-auto mt-10 p-5 bg-white shadow-lg rounded-lg">
+        <h2 class="text-xl font-bold mb-4 text-center">Chatbot</h2>
+        <div id="chat-box" class="h-80 overflow-y-auto border p-3 rounded-lg bg-gray-50">
+            {% for msg in messages %}
+                <div class="mb-2 {% if msg.is_admin %}text-right{% else %}text-left{% endif %}">
+                    <p class="px-4 py-2 inline-block rounded-lg {% if msg.is_admin %}bg-blue-500 text-white{% else %}bg-gray-200 text-black{% endif %}">
+                        <strong>{% if msg.is_admin %}Admin{% else %}{{ msg.user.username }}{% endif %}:</strong> {{ msg.message }}
+                    </p>
+                    {% if msg.response %}
+                        <p class="mt-1 px-4 py-2 inline-block rounded-lg bg-green-500 text-white">Admin: {{ msg.response }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="mt-4 flex">
+            <input type="text" id="chat-input" class="flex-1 border p-2 rounded-lg" placeholder="Type your message...">
+            <button onclick="sendMessage()" class="ml-2 bg-blue-500 text-white px-4 py-2 rounded-lg">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById("chat-input");
+            const message = input.value.trim();
+            if (!message) return;
+            
+            fetch("/chat/send/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+                body: JSON.stringify({ message: message })
+            }).then(response => response.json()).then(data => {
+                if (data.success) {
+                    input.value = "";
+                    fetchMessages();
+                }
+            });
+        }
+
+        function getCSRFToken() {
+            return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+        }
+
+        function fetchMessages() {
+            fetch("/chat/")
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    document.getElementById("chat-box").innerHTML = doc.getElementById("chat-box").innerHTML;
+                });
+        }
+
+        setInterval(fetchMessages, 3000); // Auto-refresh chat every 3 seconds
+    </script>
+</body>
+</html>
